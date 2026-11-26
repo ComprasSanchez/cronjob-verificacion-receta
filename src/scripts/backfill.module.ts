@@ -4,6 +4,7 @@ import { TypeOrmModule } from '@nestjs/typeorm';
 import { auditoriaDatabase, plexDatabase } from '../config/database.config';
 import { PlexModule } from '../plex/plex.module';
 import { AuditoriaModule } from '../auditoria/auditoria.module';
+import { CafaproModule } from '../cafapro/cafapro.module';
 
 /**
  * Módulo mínimo para scripts one-shot (ej: backfill).
@@ -30,6 +31,7 @@ import { AuditoriaModule } from '../auditoria/auditoria.module';
         }),
         PlexModule,
         AuditoriaModule,
+        CafaproModule,
     ],
 })
 export class BackfillModule {}

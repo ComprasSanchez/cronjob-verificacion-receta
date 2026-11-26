@@ -1,4 +1,4 @@
-import { Injectable, Logger, OnModuleInit } from '@nestjs/common';
+import { Injectable, Logger, OnModuleInit, Optional } from '@nestjs/common';
 import { Cron, CronExpression } from '@nestjs/schedule';
 import { PlexService } from './plex/plex.service';
 import { IRecetaAuditado } from './auditoria/interface/receta-auditada.interface';
@@ -15,7 +15,8 @@ export class AppService implements OnModuleInit {
     constructor(
         private readonly auditoriaService: AuditoriaService,
         private readonly plexService: PlexService,
-        private readonly cafaproService: CafaproService,
+        @Optional()
+        private readonly cafaproService?: CafaproService,
     ) {}
 
     async onModuleInit() {
@@ -65,14 +66,16 @@ export class AppService implements OnModuleInit {
 
         this.logger.debug('🏁 Reconciliacion diaria de 90 dias finalizada.');
 
-        try {
-            this.logger.debug('📦 Ejecutando sincronizacion Cafapro post-reconciliacion de 90 dias...');
-            await this.cafaproService.sincronizarConCafapro(AppService.RECONCILIACION_DIAS);
-        } catch (err) {
-            this.logger.error(
-                '❌ Error en sincronizacion Cafapro post-reconciliacion diaria',
-                err instanceof Error ? err.stack : String(err),
-            );
+        if (this.cafaproService) {
+            try {
+                this.logger.debug('📦 Ejecutando sincronizacion Cafapro post-reconciliacion de 90 dias...');
+                await this.cafaproService.sincronizarConCafapro(AppService.RECONCILIACION_DIAS);
+            } catch (err) {
+                this.logger.error(
+                    '❌ Error en sincronizacion Cafapro post-reconciliacion diaria',
+                    err instanceof Error ? err.stack : String(err),
+                );
+            }
         }
     }
 
