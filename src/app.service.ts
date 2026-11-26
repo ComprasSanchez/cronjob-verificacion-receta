@@ -4,6 +4,7 @@ import { PlexService } from './plex/plex.service';
 import { IRecetaAuditado } from './auditoria/interface/receta-auditada.interface';
 import { RecetaPlex } from './plex/plex.interface';
 import { AuditoriaService } from './auditoria/auditoria.service';
+import { CafaproService } from './cafapro/cafapro.service';
 
 @Injectable()
 export class AppService implements OnModuleInit {
@@ -14,6 +15,7 @@ export class AppService implements OnModuleInit {
     constructor(
         private readonly auditoriaService: AuditoriaService,
         private readonly plexService: PlexService,
+        private readonly cafaproService: CafaproService,
     ) {}
 
     async onModuleInit() {
@@ -62,6 +64,16 @@ export class AppService implements OnModuleInit {
         }
 
         this.logger.debug('🏁 Reconciliacion diaria de 90 dias finalizada.');
+
+        try {
+            this.logger.debug('📦 Ejecutando sincronizacion Cafapro post-reconciliacion de 90 dias...');
+            await this.cafaproService.sincronizarConCafapro(AppService.RECONCILIACION_DIAS);
+        } catch (err) {
+            this.logger.error(
+                '❌ Error en sincronizacion Cafapro post-reconciliacion diaria',
+                err instanceof Error ? err.stack : String(err),
+            );
+        }
     }
 
     /**

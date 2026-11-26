@@ -7,6 +7,7 @@ import { TypeOrmModule } from '@nestjs/typeorm';
 import { auditoriaDatabase, plexDatabase } from './config/database.config';
 import { PlexModule } from './plex/plex.module';
 import { AuditoriaModule } from './auditoria/auditoria.module';
+import { CafaproModule } from './cafapro/cafapro.module';
 
 @Module({
     imports: [
@@ -29,6 +30,7 @@ import { AuditoriaModule } from './auditoria/auditoria.module';
         ScheduleModule.forRoot(),
         PlexModule,
         AuditoriaModule,
+        CafaproModule,
     ],
     controllers: [AppController],
     providers: [AppService],

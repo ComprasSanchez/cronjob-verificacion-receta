@@ -412,7 +412,9 @@ Esto permite que el cron se ejecute múltiples veces sobre el mismo rango sin du
 | Trigger | Schedule | Descripción |
 |---|---|---|
 | `onModuleInit` | Al arrancar la app | Ejecución inmediata al iniciar |
-| `@Cron(EVERY_6_HOURS)` | `0 */6 * * *` | 4 veces por día |
+| `@Cron(EVERY_6_HOURS)` | `0 */6 * * *` | 4 veces por día (validación de recetas) |
+| `@Cron('0 5 * * *')` | Diaria 05:00 hs | Reconciliación de 90 días desde Plex y posterior sync Cafapro |
+| `@Cron('30 5 * * *')` | Diaria 05:30 hs | Reconciliación autónoma con recepciones físicas de Cafapro |
 
 **Rango de fechas procesado:**
 - `fechaDesde`: 3 días atrás, 00:00:00
@@ -432,6 +434,7 @@ La ventana amplia (casi 5 días) garantiza que recetas con dispensación recient
 | `src/plex/plex.service.ts` | Consulta recetas desde MySQL Plex | `getRecetasPlex(fechaDesde, fechaHasta)` |
 | `src/misvalidaciones/misvalidaciones.service.ts` | Llama a la API externa de validación | `getRecetas(sucursal, cod_validacion)` |
 | `src/auditoria/auditoria.service.ts` | Persiste en PostgreSQL con UPSERT | `bulkRecetaAudita(recetas)`, `getCajaSegunGlobal(idGlobal)` |
+| `src/cafapro/cafapro.service.ts` | Reconcilia recepciones físicas desde Cafapro y actualiza `receta-auditado.estado = true` | `sincronizarConCafapro(diasAtras)` |
 | `src/constante/obrasocial-api.ts` | Mapa de códigos obra social → servicio | — |
 
 > No hay controllers con endpoints HTTP. La app es **solo cron**. Para ejecutar manualmente hay que reiniciar el proceso (el `onModuleInit` dispara la primera ejecución al arrancar).
